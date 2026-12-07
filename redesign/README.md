@@ -4,7 +4,7 @@ A clickable, high-fidelity redesign of the MajorPilot student experience, with a
 It is a standalone static prototype for design review and demos. It does not touch, import or replace the
 Vue 3 / Spring Boot product in this repository.
 
-![Home](docs/screenshots/01-home.png)
+![Home](docs/screenshots/01-home.jpg)
 
 ## Run it
 
@@ -55,7 +55,10 @@ Resend endpoint. A deployment uses the same HTTPS origin for the static demo and
 - **The report becomes a one-page Brief.** It starts with "In short", followed by evidence marks and one
   "What this can't tell you" section. Compare shows only what there is evidence for.
 - **"Living data" visual system.** Figures are drawn in code from the shared data, using serif headings, mono
-  instrument labels and lens colours (AI vermilion, DS blue, BA ochre).
+  instrument labels and lens colours (AI vermilion, DS blue, BA ochre). A photo of the Hong Kong waterfront
+  (`assets/hk-skyline.webp`) sits behind every page at 30% opacity; cards and the dark bands stay solid.
+- **Fonts never block the page.** Pages render with system fonts first. The Google web fonts load after the page
+  has loaded, so an unreachable font service never delays the first paint.
 - **English-first with a full 中文 toggle.** The layout is responsive down to 390 px wide and respects
   reduced-motion settings.
 
@@ -86,13 +89,13 @@ the checks. The UI contract, including streaming, traces, evidence chips and the
 
 | | |
 |---|---|
-| ![Second read](docs/screenshots/03-second-read.png) | ![Quick Start in your own words](docs/screenshots/04-quick-start-own-words.png) |
-| ![My progress: Noticed](docs/screenshots/05-dashboard-noticed.png) | ![Compare: thread across lenses](docs/screenshots/06-compare-thread.png) |
-| ![Brief drafted](docs/screenshots/07-brief-drafted.png) | ![Program view](docs/screenshots/08-program-view.png) |
+| ![Second read](docs/screenshots/03-second-read.jpg) | ![Quick Start in your own words](docs/screenshots/04-quick-start-own-words.jpg) |
+| ![My progress: Noticed](docs/screenshots/05-dashboard-noticed.jpg) | ![Compare: thread across lenses](docs/screenshots/06-compare-thread.jpg) |
+| ![Brief drafted](docs/screenshots/07-brief-drafted.jpg) | ![Program view](docs/screenshots/08-program-view.jpg) |
 
 A lens step (Business Analytics, "Find the leak"):
 
-![BA lens: find the leak](docs/screenshots/02-ba-funnel.png)
+![BA lens: find the leak](docs/screenshots/02-ba-funnel.jpg)
 
 ## Routes
 
@@ -103,12 +106,14 @@ A lens step (Business Analytics, "Find the leak"):
 
 ```
 index.html            entry point (loads everything; no bundler)
+assets/hk-skyline.webp  page backdrop photo (css/tokens.css, body::before)
 css/tokens.css        design tokens and shared components ("Living data")
 css/ai-kit.css        AI-layer visuals (.rd-*)
 css/*.css             one stylesheet per area (front, dashboard, brief, ba, ds, ai, school)
 js/data.js            the shared LumenLearn dataset and lens metadata
 js/core.js            global MP: state, router, i18n, helpers, drawing, motion
 js/ai-kit.js          MP.ai: streaming, traces, evidence chips, checks, cache, modes
+js/account.js         MP.cloud: optional email sign-in and progress sync (needs backend/redesign-auth)
 js/pages/*.js         home, explore, dashboard, brief, compare, school
 js/lenses/*.js        the three lenses (steps, reveals, hints, summary, second read)
 tools/                dev server (serve.py), headless-Chrome screenshots (shot.mjs, shot-motion.mjs,
@@ -116,7 +121,11 @@ tools/                dev server (serve.py), headless-Chrome screenshots (shot.m
 CONTRACT.md           build contract: principles, ownership, lens contract, design system (§8), AI layer (§9)
 AI-LAYER.md           full AI-layer spec: placements, states, samples, motion, accessibility, not-to-do
 docs/DEMO-SCRIPT.md   a 5-minute walkthrough of the AI moments
-docs/screenshots/     the images in this README
+docs/screenshots/     the images in this README (1440 px viewport, 2x, JPEG)
+
+Outside this folder:
+../backend/redesign-auth/       Spring Boot account service for email sign-in (own MySQL schema)
+../tests/e2e/redesign-auth.mjs  browser test for sign-in and sync (isolated schema, simulated Resend)
 ```
 
 ## Screenshot tools (optional)
@@ -128,6 +137,12 @@ is set). Captures go to `shots/`, which git ignores:
 ```bash
 node tools/shot.mjs shots/home.png "/?preset=sample#/home" 1440
 ```
+
+Without the account service running, each capture reports `HTTP 404 /api/demo/session`. That is expected: the
+page falls back to guest mode.
+
+The README screenshots are viewport captures (a fixed height such as 900 or 1000, scrolled to the section), not
+full-page captures: in a full-page capture the fixed backdrop is stretched over the whole page height.
 
 `tools/sweep.sh` captures every route and lens step in fresh and sample states at 1440 px (en and zh) and 390 px, and reports
 page errors, failed loads and horizontal overflow.
